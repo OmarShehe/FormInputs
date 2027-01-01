@@ -110,7 +110,11 @@ own plain `label`.
 - The search field keeps a compact pill unless you pass `style`; styled, it shows only its placeholder (no floating label).
 - A custom `visualTransformation` on `FormInputTextField` turns off its built-in password toggle. `FormInputPasswordField` already handles masking and the toggle.
 - Build `FormInputStrings` / `FormInputDefaults` once (a top-level value or `remember`); a lambda created inline each recomposition makes the whole form recompose.
-- On iOS, picking a file is not supported yet: the upload fields show, and picking reports an error through the state.
+- On iOS, picking a file opens the system document picker; the picked file is a copy in the app's temporary folder.
+- `QuantityStepperControl(…, editable = true)` also takes typed numbers; `maxDigits` limits typing.
+- The date and date-time fields take `timeZone` for the day and time an empty field opens on.
+- `FormInputDropDownState.maxChar` limits free text.
+- `FormInputTimePickerField(showClearButton = true)` lets the user empty an optional time.
 - Do not invent parameters. If unsure, check [reference.md](reference.md) or the source in `forminput/src/commonMain/kotlin/com/omarshehe/forminput/compose/ui/`.
 
 ## Verifying a change

@@ -50,7 +50,7 @@ The Compose Multiplatform library is `io.github.omarshehe:forminput`. Kotlin pac
 - **Uploads** with a file-size limit and a type icon per file.
 - **Accessible and translated.** Screen-reader names on icon-only controls; built-in English and Swahili, replaceable through `FormInputStrings`.
 
-iOS is compile-checked only; picking a file there reports "not supported".
+On iOS, picking a file opens the system document picker.
 
 ## Reference
 

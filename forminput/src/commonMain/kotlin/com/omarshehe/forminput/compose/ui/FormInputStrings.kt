@@ -63,6 +63,8 @@ public data class FormInputStrings(
     val zoomOut: String? = null,
     val addPhoto: String? = null,
     val preview: String? = null,
+    val clearTime: String? = null,
+    val fileUnreadable: String? = null,
 )
 
 /** The override from [LocalFormInputDefaults] for [field] when there is one, otherwise the library's own resource. */
@@ -85,6 +87,8 @@ internal fun libraryString(resource: StringResource): String {
         Res.string.delete -> s.delete
         Res.string.select_date -> s.selectDate
         Res.string.select_time -> s.selectTime
+        Res.string.clear_time -> s.clearTime
+        Res.string.error_file_unreadable -> s.fileUnreadable
         Res.string.select_date_time -> s.selectDateTime
         Res.string.select_currency -> s.selectCurrency
         Res.string.color_picker_hex_label -> s.colorHexLabel

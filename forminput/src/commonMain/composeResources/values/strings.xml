@@ -5,6 +5,8 @@
     <string name="back">Back</string>
     <string name="select_date">Select Date</string>
     <string name="select_time">Select Time</string>
+    <string name="error_file_unreadable">The file could not be read</string>
+    <string name="clear_time">Clear time</string>
     <string name="select_date_time">Select Date &amp; Time</string>
     <string name="click_to_upload">Click to upload file</string>
     <string name="unknown_file">Unknown file</string>
