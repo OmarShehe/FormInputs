@@ -33,12 +33,15 @@ kotlin {
             // StringResource is part of the public API (labelRes and friends), so consumers need it on their classpath.
             api(libs.compose.components.resources)
             implementation(libs.compose.ui.tooling.preview)
-            implementation(libs.kotlinx.datetime)
+            // TimeZone is part of the public API of the date pickers.
+            api(libs.kotlinx.datetime)
             // Only used by the image upload field and the image viewer.
             implementation(libs.coil.compose)
         }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
+            // Reads which way up a picked photo was taken.
+            implementation(libs.androidx.exifinterface)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

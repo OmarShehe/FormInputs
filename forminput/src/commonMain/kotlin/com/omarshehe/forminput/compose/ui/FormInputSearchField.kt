@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.*
@@ -38,6 +39,11 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import com.omarshehe.forminput.compose.resources.Res
@@ -205,6 +211,8 @@ public fun FormInputSearchField(
         return
     }
     val pillShape = shape ?: defaults.shape ?: RoundedCornerShape(Dimens.oneGrid)
+    // Only the inner text takes a press by itself; the padding and the icon around it need to hand focus to it.
+    val focusRequester = remember { FocusRequester() }
 
     val borderColor = if (isFocused) {
         MaterialTheme.colorScheme.primary
@@ -223,6 +231,8 @@ public fun FormInputSearchField(
                 color = borderColor,
                 shape = pillShape,
             )
+            .pointerHoverIcon(if (enabled) PointerIcon.Text else PointerIcon.Default)
+            .pointerInput(enabled) { detectTapGestures { if (enabled) focusRequester.requestFocus() } }
             .padding(contentPadding ?: PaddingValues(horizontal = Dimens.twoGrid)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -238,7 +248,7 @@ public fun FormInputSearchField(
         BasicTextField(
             value = value,
             onValueChange = onValueChange,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).focusRequester(focusRequester),
             interactionSource = interactionSource,
             textStyle = TextStyle(color = MaterialTheme.colorScheme.onSurface).merge(textStyle ?: MaterialTheme.typography.bodyMedium),
             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
@@ -265,7 +275,7 @@ public fun FormInputSearchField(
         if (value.text.isNotEmpty() && enabled) {
             IconButton(
                 onClick = { onValueChange(TextFieldValue("")) },
-                modifier = Modifier.size(Dimens.threeGrid),
+                modifier = Modifier.size(Dimens.threeGrid).pointerHoverIcon(PointerIcon.Default),
             ) {
                 Icon(
                     imageVector = Icons.Default.Close,

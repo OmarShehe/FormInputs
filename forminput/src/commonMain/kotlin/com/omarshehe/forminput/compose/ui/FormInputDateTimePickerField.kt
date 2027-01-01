@@ -36,6 +36,8 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.omarshehe.forminput.compose.ui.composables.heldWhile
+import kotlinx.datetime.TimeZone
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.Alignment
@@ -78,6 +80,7 @@ import com.omarshehe.forminput.compose.ui.utils.Symbols
  * A date and time field: the user picks the date, then the time, and the result is shown in [displayFormat]. Options work as on
  * [FormInputDatePickerField]: [style], [shape] and [colors] fall back to the form-wide defaults, [textStyle] and [contentPadding]
  * style the field, [fieldModifier] reaches it, and [dialogShape] and [dialogContainerColor] style the dialogs.
+ * An empty field opens on the current day and time in [timeZone], the device's when null.
  */
 @Composable
 public fun FormInputDateTimePickerField(
@@ -95,6 +98,7 @@ public fun FormInputDateTimePickerField(
     dialogContainerColor: Color? = null,
     textStyle: TextStyle? = null,
     contentPadding: PaddingValues? = null,
+    timeZone: TimeZone? = null,
 ) {
     DateTimePickerField(
         headerContent = if (state.onHeaderActionClick != null) ({ FormInputHeaderAction(state) }) else null,
@@ -120,6 +124,7 @@ public fun FormInputDateTimePickerField(
         textStyle = textStyle,
         contentPadding = contentPadding,
         modifier = modifier,
+        timeZone = timeZone,
     )
 }
 
@@ -149,7 +154,9 @@ private fun DateTimePickerField(
     dialogContainerColor: Color? = null,
     textStyle: TextStyle? = null,
     contentPadding: PaddingValues? = null,
+    timeZone: TimeZone? = null,
 ) {
+    val zone = timeZone ?: TimeZone.currentSystemDefault()
     val defaults = LocalFormInputDefaults.current
     val filled = (style ?: defaults.style) == FormInputFieldStyle.FILLED
     val fieldShape = shape ?: defaults.shape ?: if (filled) TextFieldDefaults.shape else OutlinedTextFieldDefaults.shape
@@ -170,10 +177,10 @@ private fun DateTimePickerField(
     }
 
     val initialParts = remember(value) { value.toDateTimeParts() }
-    val initialTime = remember(value) { initialParts?.let { it.hour to it.minute } ?: currentLocalHourMinute() }
+    val initialTime = remember(value, zone) { initialParts?.let { it.hour to it.minute } ?: currentLocalHourMinute(zone) }
 
-    val fallbackMillis = remember(minDateMillis, maxDateMillis) {
-        val now = todayUtcMidnightMillis()
+    val fallbackMillis = remember(minDateMillis, maxDateMillis, zone) {
+        val now = todayUtcMidnightMillis(zone)
         when {
             maxDateMillis != null && now > maxDateMillis -> maxDateMillis
             minDateMillis != null && now < minDateMillis -> minDateMillis
@@ -201,13 +208,15 @@ private fun DateTimePickerField(
     }
     // Keyed on the value so a value that arrives late is shown when the dialogs open, and on the fallback so a
     // minimum that moves while the value is empty opens on the new minimum.
-    val datePickerState = key(value, fallbackMillis) {
+    // The fallback is held while a dialog is open: a range that moves then must not replace what was picked.
+    val openFallbackMillis = heldWhile(showDatePicker || showTimePicker, fallbackMillis)
+    val datePickerState = key(value, openFallbackMillis) {
         rememberDatePickerState(
-            initialSelectedDateMillis = initialParts?.dateUtcMillis ?: fallbackMillis,
+            initialSelectedDateMillis = initialParts?.dateUtcMillis ?: openFallbackMillis,
             selectableDates = selectableDates,
         )
     }
-    val timePickerState = key(value) {
+    val timePickerState = key(value, initialTime) {
         rememberTimePickerState(
             initialHour = initialTime.first,
             initialMinute = initialTime.second,
@@ -300,7 +309,7 @@ private fun DateTimePickerField(
                         colors = dialogContainerColor?.let { DatePickerDefaults.colors(containerColor = it) } ?: DatePickerDefaults.colors(),
                         confirmButton = {
                             TextButton(onClick = {
-                                val date = datePickerState.selectedDateMillis ?: todayUtcMidnightMillis()
+                                val date = datePickerState.selectedDateMillis ?: todayUtcMidnightMillis(zone)
                                 onValueChange(formatDateTime(date, timePickerState.hour, timePickerState.minute))
                                 showTimePicker = false
                             }) {

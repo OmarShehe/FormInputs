@@ -4,6 +4,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.Color
@@ -46,7 +48,8 @@ import com.omarshehe.forminput.compose.ui.utils.Symbols
 /**
  * A time field that opens a time dialog. Options work as on [FormInputDatePickerField]: [style], [shape] and [colors] fall back
  * to the form-wide defaults, [textStyle] and [contentPadding] style the field, [fieldModifier] reaches it, and [dialogShape]
- * and [dialogContainerColor] style the dialog.
+ * and [dialogContainerColor] style the dialog. With [showClearButton] a field that holds a time gets a button that empties it,
+ * for a time that is optional.
  */
 @Composable
 public fun FormInputTimePickerField(
@@ -63,6 +66,7 @@ public fun FormInputTimePickerField(
     dialogContainerColor: Color? = null,
     textStyle: TextStyle? = null,
     contentPadding: PaddingValues? = null,
+    showClearButton: Boolean = false,
 ) {
     TimePickerField(
         headerContent = if (state.onHeaderActionClick != null) ({ FormInputHeaderAction(state) }) else null,
@@ -85,6 +89,7 @@ public fun FormInputTimePickerField(
         dialogContainerColor = dialogContainerColor,
         textStyle = textStyle,
         contentPadding = contentPadding,
+        showClearButton = showClearButton,
     )
 }
 
@@ -111,11 +116,13 @@ private fun TimePickerField(
     dialogContainerColor: Color? = null,
     textStyle: TextStyle? = null,
     contentPadding: PaddingValues? = null,
+    showClearButton: Boolean = false,
 ) {
     val defaults = LocalFormInputDefaults.current
     val filled = (style ?: defaults.style) == FormInputFieldStyle.FILLED
     val fieldShape = shape ?: defaults.shape ?: if (filled) TextFieldDefaults.shape else OutlinedTextFieldDefaults.shape
     var showTimePicker by remember { mutableStateOf(false) }
+    val clearShown = showClearButton && enabled && value.isNotEmpty()
     var textValueState by remember { mutableStateOf(TextFieldValue(text = value)) }
 
     LaunchedEffect(value) {
@@ -156,12 +163,23 @@ private fun TimePickerField(
                 label = label?.let { { Text(if (isMandatory) "$it${Symbols.MANDATORY_SYMBOL}" else it) } },
                 placeholder = placeholder?.let { { Text(it) } },
                 trailingIcon = {
-                    IconButton(onClick = { showTimePicker = true }) {
-                        Icon(
-                            Icons.Default.AccessTime,
-                            contentDescription = formInputString(FormInputStrings::selectTime, Res.string.select_time),
-                            modifier = Modifier.size(Dimens.twoAndHalfGrid),
-                        )
+                    Row {
+                        if (clearShown) {
+                            IconButton(onClick = { onValueChange("") }) {
+                                Icon(
+                                    Icons.Default.Close,
+                                    contentDescription = formInputString(FormInputStrings::clearTime, Res.string.clear_time),
+                                    modifier = Modifier.size(Dimens.twoAndHalfGrid),
+                                )
+                            }
+                        }
+                        IconButton(onClick = { showTimePicker = true }) {
+                            Icon(
+                                Icons.Default.AccessTime,
+                                contentDescription = formInputString(FormInputStrings::selectTime, Res.string.select_time),
+                                modifier = Modifier.size(Dimens.twoAndHalfGrid),
+                            )
+                        }
                     }
                 },
                 isError = hasError,
@@ -181,6 +199,8 @@ private fun TimePickerField(
                 Box(
                     modifier = Modifier
                         .matchParentSize()
+                        // The overlay would swallow the clear button's tap, so it stops short of the two icons.
+                        .padding(end = if (clearShown) Dimens.sixGrid * 2 else 0.dp)
                         .clip(fieldShape)
                         .clickable { showTimePicker = true }
                         .pointerHoverIcon(PointerIcon.Hand, overrideDescendants = true),

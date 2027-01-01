@@ -1,5 +1,7 @@
 package com.omarshehe.forminput.compose.ui
 
+import com.omarshehe.forminput.compose.ui.composables.heldWhile
+import kotlinx.datetime.TimeZone
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.clickable
@@ -52,6 +54,7 @@ import com.omarshehe.forminput.compose.ui.utils.Symbols
  * The date is shown in [displayFormat], a `SimpleDateFormat`-style pattern (month names follow the device language); the value in
  * the state stays `yyyy-MM-dd`. A manually typed date is read with [displayFormat] and stored once it is a valid date in that
  * pattern; clearing the text clears the value.
+ * An empty field opens on today in [timeZone], the device's zone when null.
  */
 @Composable
 public fun FormInputDatePickerField(
@@ -69,6 +72,7 @@ public fun FormInputDatePickerField(
     dialogContainerColor: Color? = null,
     textStyle: TextStyle? = null,
     contentPadding: PaddingValues? = null,
+    timeZone: TimeZone? = null,
 ) {
     DatePickerField(
         headerContent = if (state.onHeaderActionClick != null) ({ FormInputHeaderAction(state) }) else null,
@@ -94,6 +98,7 @@ public fun FormInputDatePickerField(
         dialogContainerColor = dialogContainerColor,
         textStyle = textStyle,
         contentPadding = contentPadding,
+        timeZone = timeZone,
     )
 }
 
@@ -123,7 +128,9 @@ private fun DatePickerField(
     dialogContainerColor: Color? = null,
     textStyle: TextStyle? = null,
     contentPadding: PaddingValues? = null,
+    timeZone: TimeZone? = null,
 ) {
+    val zone = timeZone ?: TimeZone.currentSystemDefault()
     val defaults = LocalFormInputDefaults.current
     val filled = (style ?: defaults.style) == FormInputFieldStyle.FILLED
     val fieldShape = shape ?: defaults.shape ?: if (filled) TextFieldDefaults.shape else OutlinedTextFieldDefaults.shape
@@ -143,8 +150,8 @@ private fun DatePickerField(
         value.dateToUtcMillis()
     }
 
-    val fallbackMillis = remember(minDateMillis, maxDateMillis) {
-        val now = todayUtcMidnightMillis()
+    val fallbackMillis = remember(minDateMillis, maxDateMillis, zone) {
+        val now = todayUtcMidnightMillis(zone)
         when {
             maxDateMillis != null && now > maxDateMillis -> maxDateMillis
             minDateMillis != null && now < minDateMillis -> minDateMillis
@@ -173,9 +180,11 @@ private fun DatePickerField(
     // Keyed on the value and the fallback: the picker state only reads its initial date once, so a value that arrives
     // after the first composition (an edit screen loading a saved date), or a minimum that moves while the value is
     // empty (an end date following its start date), would otherwise open on the old date.
-    val datePickerState = key(value, fallbackMillis) {
+    // The fallback is held while the dialog is open: a range that moves then must not replace what was picked.
+    val openFallbackMillis = heldWhile(showDatePicker, fallbackMillis)
+    val datePickerState = key(value, openFallbackMillis) {
         rememberDatePickerState(
-            initialSelectedDateMillis = initialSelectedDateMillis ?: fallbackMillis,
+            initialSelectedDateMillis = initialSelectedDateMillis ?: openFallbackMillis,
             selectableDates = selectableDates,
         )
     }

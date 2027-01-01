@@ -57,6 +57,6 @@ parameter that is not listed here (`forminput/src/commonMain/kotlin/com/omarsheh
 - `FormInputStrings(...)`: `ok`, `cancel`, `next`, `back`, `delete`, `selectDate`, `selectTime`, `selectDateTime`, `selectCurrency`, `colorHexLabel`, `searchHint`,
   `clearSearch`, `uploadedDocuments`, `clickToUpload`, `browseFiles`, `unknownFile`, `primaryBadge`, `showPassword`, `hidePassword`, `passwordRulesTitle`,
   `passwordRuleUpperCase`, `passwordRuleSpecial`, `passwordRuleDigit`, `passwordRuleMinLength: ((Int) -> String)?`, `passwordMismatch`, `strengthWeak/Medium/Strong/VeryStrong`,
-  `ruleMet`, `ruleNotMet`, `filePickerUnsupported`, `selectFile`. A library `StringResource` passed as a label follows these overrides too.
+  `ruleMet`, `ruleNotMet`, `filePickerUnsupported` (no longer shown), `selectFile`, `clearTime`, `fileUnreadable`. A library `StringResource` passed as a label follows these overrides too.
 - `formInputShape()`, `Modifier.formInputModifier(padding)`.
 - Pure helpers with tests: `sanitizeAmount`, `ThousandsSeparatorTransformation`, `TextFieldValue.withCleanedText`, and the date helpers in `utils/DateExtensions.kt`.

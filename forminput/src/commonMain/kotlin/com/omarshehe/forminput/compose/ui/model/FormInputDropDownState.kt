@@ -26,6 +26,8 @@ public data class FormInputDropDownState(
     override val label: String? = null,
     override val placeholder: String? = null,
     override val error: String? = null,
+    /** With [allowFreeText], an edit that would make the text longer than this is refused whole. */
+    val maxChar: Int = Int.MAX_VALUE,
 ) : FormInputState {
     val valueText: String get() = value.text
     val valueTextRes: StringResource? get() = value.textRes

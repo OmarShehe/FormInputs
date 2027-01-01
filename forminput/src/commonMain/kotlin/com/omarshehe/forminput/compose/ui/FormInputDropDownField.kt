@@ -138,7 +138,10 @@ public fun FormInputDropDownField(
                     isError = state.hasError,
                     readOnly = !editable,
                     value = textValueState,
-                    onValueChange = { newValueState ->
+                    onValueChange = onValueChange@{ newValueState ->
+                        // Refused whole, so the field keeps showing what the app holds. Moving the cursor in a longer value stays possible.
+                        val tooLong = allowFreeText && newValueState.text != textValueState.text && newValueState.text.length > state.maxChar
+                        if (tooLong) return@onValueChange
                         textValueState = newValueState
                         if (allowFreeText) {
                             // Only auto-open while there's text to filter against — otherwise

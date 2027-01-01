@@ -60,7 +60,9 @@ internal fun Long.utcMillisToDate(): String = Instant.fromEpochMilliseconds(this
 internal fun Long.utcYear(): Int = Instant.fromEpochMilliseconds(this).toLocalDateTime(TimeZone.UTC).year
 
 /** The device's current calendar day as UTC-midnight millis, the form Material date pickers expect. */
-public fun todayUtcMidnightMillis(): Long = localDayAsUtcMillis(nowMillis(), TimeZone.currentSystemDefault())
+public fun todayUtcMidnightMillis(): Long = todayUtcMidnightMillis(TimeZone.currentSystemDefault())
+
+internal fun todayUtcMidnightMillis(zone: TimeZone): Long = localDayAsUtcMillis(nowMillis(), zone)
 
 /** The calendar day of [instantMillis] in [zone], as UTC-midnight millis. */
 internal fun localDayAsUtcMillis(instantMillis: Long, zone: TimeZone): Long =
@@ -69,8 +71,8 @@ internal fun localDayAsUtcMillis(instantMillis: Long, zone: TimeZone): Long =
 internal fun nowMillis(): Long = Clock.System.now().toEpochMilliseconds()
 
 /** The device's current local hour and minute. */
-internal fun currentLocalHourMinute(): Pair<Int, Int> {
-    val time = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
+internal fun currentLocalHourMinute(zone: TimeZone = TimeZone.currentSystemDefault()): Pair<Int, Int> {
+    val time = Clock.System.now().toLocalDateTime(zone)
     return time.hour to time.minute
 }
 

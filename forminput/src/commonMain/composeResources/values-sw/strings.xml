@@ -7,6 +7,8 @@
     <string name="back">Rudi</string>
     <string name="select_date">Chagua tarehe</string>
     <string name="select_time">Chagua saa</string>
+    <string name="error_file_unreadable">Faili haikuweza kusomwa</string>
+    <string name="clear_time">Futa saa</string>
     <string name="select_date_time">Chagua tarehe na saa</string>
     <string name="click_to_upload">Bofya kupakia faili</string>
     <string name="unknown_file">Faili isiyojulikana</string>
