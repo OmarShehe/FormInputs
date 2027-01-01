@@ -13,11 +13,11 @@ The runnable sample is `app/src/main/java/com/omarshehe/forminputs/ComposeDemoAc
 ## Setup
 
 ```kotlin
-commonMain.dependencies { implementation("io.github.omarshehe:forminput:2.1.0") }
+commonMain.dependencies { implementation("io.github.omarshehe:forminput:2.5.0") }
 ```
 
-The artifact is not on a public repository yet. Publish it locally (`./gradlew :forminput:publishToMavenLocal` in this repo) and
-add `mavenLocal()` to the consuming project's repositories. JitPack cannot build the iOS targets.
+The artifact is on Maven Central. To try an unreleased change, publish it locally (`./gradlew :forminput:publishToMavenLocal` in
+this repo) and add `mavenLocal()` to the consuming project's repositories.
 Coil is only used by image upload; loading images from a URL needs a Coil network module (for example `coil-network-ktor3`) in the app.
 
 ## The model in one paragraph
